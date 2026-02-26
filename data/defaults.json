@@ -1,0 +1,47 @@
+{
+    "aluminium": {
+        "recycledContentPercent": 35,
+        "energySource": "grid_mix",
+        "transportDistanceKm": 450,
+        "productionVolumeTonnes": 100,
+        "endOfLifeRecyclabilityPercent": 85,
+        "wasteDiversionRatePercent": 62,
+        "renewableEnergySharePercent": 18
+    },
+    "copper": {
+        "recycledContentPercent": 42,
+        "energySource": "grid_mix",
+        "transportDistanceKm": 380,
+        "productionVolumeTonnes": 80,
+        "endOfLifeRecyclabilityPercent": 88,
+        "wasteDiversionRatePercent": 70,
+        "renewableEnergySharePercent": 20
+    },
+    "steel": {
+        "recycledContentPercent": 55,
+        "energySource": "coal",
+        "transportDistanceKm": 320,
+        "productionVolumeTonnes": 500,
+        "endOfLifeRecyclabilityPercent": 90,
+        "wasteDiversionRatePercent": 72,
+        "renewableEnergySharePercent": 12
+    },
+    "titanium": {
+        "recycledContentPercent": 18,
+        "energySource": "gas",
+        "transportDistanceKm": 600,
+        "productionVolumeTonnes": 20,
+        "endOfLifeRecyclabilityPercent": 70,
+        "wasteDiversionRatePercent": 48,
+        "renewableEnergySharePercent": 10
+    },
+    "zinc": {
+        "recycledContentPercent": 38,
+        "energySource": "grid_mix",
+        "transportDistanceKm": 400,
+        "productionVolumeTonnes": 120,
+        "endOfLifeRecyclabilityPercent": 82,
+        "wasteDiversionRatePercent": 65,
+        "renewableEnergySharePercent": 16
+    }
+}

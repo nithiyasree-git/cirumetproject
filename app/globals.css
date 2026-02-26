@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #F5F0E8;
+  --color-bg-secondary: #EDE8DC;
+  --color-bg-surface: #FAFAF7;
+  --color-bg-dark: #1A2E1A;
+  --color-bg-dark-mid: #243524;
+
+  --color-text-primary: #1A2E1A;
+  --color-text-secondary: #4A6741;
+  --color-text-muted: #8A9E85;
+  --color-text-inverse: #F5F0E8;
+
+  --color-green-deep: #1A2E1A;
+  --color-green-forest: #2D5A27;
+  --color-green-mid: #4A8F3F;
+  --color-green-light: #7BBF6A;
+  --color-green-pale: #C8E6C0;
+
+  --color-copper: #B87333;
+  --color-copper-light: #D4956A;
+  --color-copper-pale: #F2E0CC;
+  --color-aluminium: #A8B4B8;
+  --color-steel: #6E7B7F;
+
+  --color-score-excellent: #1E6B1E;
+  --color-score-good: #2D7A27;
+  --color-score-mid: #C07A00;
+  --color-score-low: #C85A20;
+  --color-score-poor: #B83A2A;
+
+  --color-status-compliant: #1E6B1E;
+  --color-status-at-risk: #C07A00;
+  --color-status-non-compliant: #B83A2A;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  --box-shadow-sm: 0 2px 8px rgba(26, 46, 26, 0.07);
+  --box-shadow-md: 0 8px 24px rgba(26, 46, 26, 0.10);
+  --box-shadow-lg: 0 20px 60px rgba(26, 46, 26, 0.14);
+  --box-shadow-card: 0 4px 20px rgba(184, 115, 51, 0.09);
+  --box-shadow-hover: 0 12px 40px rgba(184, 115, 51, 0.15);
+
+  --font-serif: var(--font-dm-serif);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
+}

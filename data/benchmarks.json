@@ -1,0 +1,22 @@
+{
+    "aluminium": {
+        "carbonBenchmark": 16.5,
+        "circularityBenchmark": 38
+    },
+    "copper": {
+        "carbonBenchmark": 4.0,
+        "circularityBenchmark": 42
+    },
+    "steel": {
+        "carbonBenchmark": 1.85,
+        "circularityBenchmark": 55
+    },
+    "titanium": {
+        "carbonBenchmark": 35.0,
+        "circularityBenchmark": 22
+    },
+    "zinc": {
+        "carbonBenchmark": 3.86,
+        "circularityBenchmark": 40
+    }
+}
