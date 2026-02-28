@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Leaf } from 'lucide-react';
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
@@ -35,12 +36,37 @@ export default function Navbar() {
                         Compliance
                     </Link>
                 </div>
-                <Link
-                    href="/calculator"
-                    className="bg-green-forest text-text-inverse px-6 py-2.5 rounded-full font-medium hover:bg-green-deep hover:-translate-y-0.5 transition-all shadow-sm"
-                >
-                    Run Assessment →
-                </Link>
+                <div className="flex items-center gap-4">
+                    <SignedOut>
+                        <div className="flex items-center gap-4">
+                            <SignInButton mode="modal">
+                                <button className="text-text-secondary hover:text-green-forest font-medium transition-colors cursor-pointer">
+                                    Sign In
+                                </button>
+                            </SignInButton>
+                            <SignUpButton mode="modal">
+                                <button className="bg-bg-secondary text-text-primary px-5 py-2 rounded-full font-medium hover:bg-bg-tertiary transition-all border border-border cursor-pointer">
+                                    Sign Up
+                                </button>
+                            </SignUpButton>
+                        </div>
+                    </SignedOut>
+                    <SignedIn>
+                        <UserButton
+                            appearance={{
+                                elements: {
+                                    userButtonAvatarBox: "w-9 h-9 border border-green-forest/20"
+                                }
+                            }}
+                        />
+                    </SignedIn>
+                    <Link
+                        href="/calculator"
+                        className="bg-green-forest text-text-inverse px-6 py-2.5 rounded-full font-medium hover:bg-green-deep hover:-translate-y-0.5 transition-all shadow-sm hidden md:inline-flex"
+                    >
+                        Run Assessment →
+                    </Link>
+                </div>
             </div>
         </nav>
     );
