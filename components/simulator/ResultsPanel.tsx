@@ -1,351 +1,307 @@
 
-"use client";
-import React, { useEffect, useRef } from 'react';
+import React, { useMemo } from 'react';
+import {
+    TrendingDown,
+    Sparkles,
+    DollarSign,
+    Clock,
+    Activity,
+    BarChart3,
+    Leaf,
+    Zap,
+    Globe,
+    Download
+} from 'lucide-react';
 import {
     Chart as ChartJS,
     CategoryScale,
     LinearScale,
+    PointElement,
+    LineElement,
     BarElement,
+    ArcElement,
     Title,
     Tooltip,
     Legend,
-    ArcElement,
-    DoughnutController,
-    BarController,
-    ChartConfiguration
+    Filler
 } from 'chart.js';
-import {
-    BASE_DEFAULTS,
-    ENERGY_MULT,
-    TRANSPORT_EF,
-    SUPPLIER_DIST,
-    CURRENCY_SYMBOL,
-    LOCALE
-} from '@/lib/simulator/constants';
-import {
-    LineChart,
-    Cloud,
-    Weight,
-    Recycle,
-    IndianRupee,
-    Vault,
-    CalendarCheck,
-    Lightbulb,
-    FileDown,
-    ChartBar,
-    ChartPie
-} from 'lucide-react';
+import { Bar, Pie } from 'react-chartjs-2';
+import { CalculationResults } from '@/lib/simulator/calculations';
+import { CURRENCY_SYMBOL, ENERGY_MULT, TRANSPORT_EF } from '@/lib/simulator/constants';
 import styles from './Simulator.module.css';
 
-// Register Chart.js components
-if (typeof window !== 'undefined') {
-    ChartJS.register(
-        CategoryScale,
-        LinearScale,
-        BarElement,
-        Title,
-        Tooltip,
-        Legend,
-        ArcElement,
-        DoughnutController,
-        BarController
-    );
-}
-
-// Hook to get previous value for animating deltas
-function usePrevious<T>(value: T): T | undefined {
-    const ref = useRef<T>(undefined);
-    useEffect(() => {
-        ref.current = value;
-    }, [value]);
-    return ref.current;
-}
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+    BarElement,
+    ArcElement,
+    Title,
+    Tooltip,
+    Legend,
+    Filler
+);
 
 interface ResultsPanelProps {
-    state: any;
-    results: any;
+    results: CalculationResults;
+    state?: any;
+    onDownload?: () => void;
 }
 
-export default function ResultsPanel({ state, results }: ResultsPanelProps) {
-    const compChartRef = useRef<HTMLCanvasElement>(null);
-    const circChartRef = useRef<HTMLCanvasElement>(null);
-    const prevResults = usePrevious(results);
-    const compChartInstance = useRef<ChartJS | null>(null);
-    const circChartInstance = useRef<ChartJS | null>(null);
-
-    // AI Recommendation logic
-    const getRecommendations = () => {
-        if (!results) return "";
-        const ud = BASE_DEFAULTS[state.metal] || BASE_DEFAULTS.aluminum;
-        const tips: string[] = [];
-        if (state.recycled < 60) {
-            tips.push(`Increasing recycled content to 60%+ could cut your carbon by up to ${Math.round((ud.virgin - ud.recycled) * 0.4).toLocaleString()} kg CO₂e/tonne.`);
-        }
-        if (state.energy !== 'renewable') {
-            tips.push(`Switching to renewable energy would cut production emissions by up to 50%.`);
-        }
-        if (state.transport === 'air' || state.transport === 'truck') {
-            const trEfTruck = TRANSPORT_EF.truck || 0.1;
-            const trEfRail = TRANSPORT_EF.rail || 0.03;
-            tips.push(`Switching to rail or sea freight reduces transport emissions — up to ${Math.round((trEfTruck - trEfRail) * state.distance)} kg CO₂e/tonne saved.`);
-        }
-        if (state.supplier === 'international') {
-            const distInt = SUPPLIER_DIST.international || 2000;
-            const distLoc = SUPPLIER_DIST.local || 50;
-            const trEf = TRANSPORT_EF[state.transport] || 0.1;
-            tips.push(`Using a regional or local supplier would cut transport emissions by ~${Math.round((distInt - distLoc) * trEf).toLocaleString()} kg CO₂e/tonne.`);
-        }
-        if (tips.length === 0) {
-            tips.push(`Great scenario! Your circular choices score ${results.circularity}% circularity. Try the carbon price slider to model financial payback under different regulatory environments.`);
-        }
-        return tips[0];
-    };
-
-    // Calculate changes
-    const getChange = (curr: number, prev: number | undefined, lowerBetter: boolean) => {
-        if (prev === undefined || prev === null) return null;
-        const diff = curr - prev;
-        if (diff === 0) return null;
-        const better = lowerBetter ? diff < 0 : diff > 0;
-        const arrow = diff > 0 ? '▲' : '▼';
-        return (
-            <div className={`${styles.scoreChange} ${better ? styles.pos : styles.neg}`}>
-                {arrow} {Math.abs(diff).toLocaleString()}
-            </div>
-        );
-    };
-
-    const CHART_FONT = 'Outfit';
-
-    // Chart logic
-    useEffect(() => {
-        if (!results || typeof window === 'undefined' || !compChartRef.current || !circChartRef.current) return;
-
-        ChartJS.defaults.font.family = CHART_FONT;
-        ChartJS.defaults.color = '#7a9680';
-
-        // Destroy previous charts if they exist
-        if (compChartInstance.current) compChartInstance.current.destroy();
-        if (circChartInstance.current) circChartInstance.current.destroy();
-
-        // 1. Comparison Chart
-        const compCtx = compChartRef.current.getContext('2d');
-        if (compCtx) {
-            compChartInstance.current = new ChartJS(compCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['Industry Baseline', 'Your Scenario'],
-                    datasets: [{
-                        data: [results.baseline, results.carbonPerTonne],
-                        backgroundColor: ['rgba(197,48,48,0.65)', 'rgba(82,183,136,0.75)'],
-                        borderColor: ['#c53030', '#2d6a4f'],
-                        borderWidth: 2,
-                        borderRadius: 10,
-                    }] as any
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: { duration: 700, easing: 'easeOutCubic' },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: { callbacks: { label: (ctx: any) => ` ${ctx.parsed.y.toLocaleString()} kg CO₂e/tonne` } }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(122,150,128,0.1)' },
-                            ticks: { callback: (v: any) => v.toLocaleString(), font: { family: CHART_FONT, size: 10 } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { font: { family: CHART_FONT, size: 11, weight: '600' } }
-                        }
-                    }
-                }
-            } as ChartConfiguration);
-        }
-
-        // 2. Circularity Chart
-        const circCtx = circChartRef.current.getContext('2d');
-        if (circCtx) {
-            const recycled = state.recycled;
-            const virgin = 100 - recycled;
-            const enEf = ENERGY_MULT[state.energy] || 1.0;
-            const energyShare = Math.round((1 - enEf / 1.35) * 25);
-            const donutData = [recycled, Math.max(0, virgin - energyShare), energyShare];
-
-            circChartInstance.current = new ChartJS(circCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Recycled Content', 'Virgin Material', 'Clean Energy Offset'],
-                    datasets: [{
-                        data: donutData,
-                        backgroundColor: ['#52b788', '#dda15e', '#b5a1c5'],
-                        borderColor: 'rgba(255,254,240,0.5)',
-                        borderWidth: 3,
-                        hoverOffset: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: { duration: 700 },
-                    cutout: '65%',
-                    plugins: {
-                        legend: {
-                            position: 'right',
-                            labels: {
-                                font: { family: CHART_FONT, size: 10 },
-                                boxWidth: 12,
-                                padding: 10,
-                                color: '#3d5a45'
-                            }
-                        },
-                        tooltip: { callbacks: { label: (ctx: any) => ` ${ctx.parsed}%` } }
-                    }
-                }
-            } as ChartConfiguration);
-        }
-
-        return () => {
-            if (compChartInstance.current) compChartInstance.current.destroy();
-            if (circChartInstance.current) circChartInstance.current.destroy();
-        };
-    }, [results, state.recycled, state.energy, state.metal]);
-
+export default function ResultsPanel({ results, state, onDownload }: ResultsPanelProps) {
     if (!results) return null;
 
-    // Carbon gauge calculation
-    const ud = BASE_DEFAULTS[state.metal] || BASE_DEFAULTS.aluminum;
-    const gaugeW = Math.max(5, Math.min(100, (1 - results.carbonPerTonne / (ud.virgin * 1.35)) * 100));
+    const carbonSavedPct = Math.round((Math.max(0, results.baseline - results.totalCarbon) / results.baseline) * 100) || 0;
 
-    // Circularity SVG Ring
-    const circ = 2 * Math.PI * 30;
-    const dashArr = (results.circularity / 100) * circ;
+    const barData = {
+        labels: ['Baseline (Virgin)', 'Current Scenario'],
+        datasets: [
+            {
+                label: 'Carbon Footprint (kg CO₂e)',
+                data: [results.baseline, results.totalCarbon],
+                backgroundColor: [
+                    'rgba(113, 128, 147, 0.2)',
+                    'rgba(82, 183, 136, 0.4)'
+                ],
+                borderColor: [
+                    '#718093',
+                    '#52b788'
+                ],
+                borderWidth: 2,
+                borderRadius: 8,
+                barThickness: 60,
+            },
+        ],
+    };
 
-    const handleExport = () => {
-        window.print();
+    const barOptions = {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(26, 58, 42, 0.9)',
+                padding: 12,
+                titleFont: { size: 14, weight: 'bold' as const },
+                cornerRadius: 10,
+                displayColors: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(26, 58, 42, 0.05)' }
+            },
+            x: {
+                grid: { display: false }
+            }
+        }
+    };
+
+    const aiRecommendation = useMemo(() => {
+        if (results.circularity > 80 && carbonSavedPct > 50) {
+            return {
+                title: "Sustainability Leader",
+                text: "Your current configuration exceeds industry benchmarks. This setup is ideal for ESG reporting.",
+                icon: <Sparkles className="text-yellow-500" size={20} />
+            };
+        }
+        return {
+            title: "Optimized Performance",
+            text: "Your scenario shows a healthy balance between cost and environmental impact.",
+            icon: <Globe className="text-teal-500" size={20} />
+        };
+    }, [results, carbonSavedPct]);
+
+    // Calculate circularity breakdown for pie chart
+    const circularityBreakdown = useMemo(() => {
+        if (!state) return null;
+
+        const rc = state.recycled / 100;
+        
+        const recycledScore = Math.max(0, rc * 70);
+        const transportScore = Math.max(0, (1 - (TRANSPORT_EF[state.transport] || 0.1) / 0.5) * 15);
+        const energyScore = Math.max(0, (1 - (ENERGY_MULT[state.energy] || 1.0) / 1.35) * 15);
+        
+        return {
+            recycledScore: Math.round(recycledScore),
+            transportScore: Math.round(transportScore),
+            energyScore: Math.round(energyScore),
+            total: Math.min(100, Math.round(recycledScore + transportScore + energyScore))
+        };
+    }, [state]);
+
+    const pieData = circularityBreakdown ? {
+        labels: [
+            `Recycled Content\n${circularityBreakdown.recycledScore}%`,
+            `Transport Method\n${circularityBreakdown.transportScore}%`,
+            `Energy Source\n${circularityBreakdown.energyScore}%`
+        ],
+        datasets: [
+            {
+                label: 'Circularity Score Breakdown',
+                data: [
+                    circularityBreakdown.recycledScore,
+                    circularityBreakdown.transportScore,
+                    circularityBreakdown.energyScore
+                ],
+                backgroundColor: [
+                    'rgba(82, 183, 136, 0.8)',
+                    'rgba(221, 161, 94, 0.8)',
+                    'rgba(181, 161, 197, 0.8)'
+                ],
+                borderColor: [
+                    '#52b788',
+                    '#dda15e',
+                    '#b5a1c5'
+                ],
+                borderWidth: 2,
+                borderRadius: 8
+            }
+        ]
+    } : null;
+
+    const pieOptions = {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom' as const,
+                labels: {
+                    font: { size: 12, weight: 'bold' as const },
+                    color: '#1a2e1e',
+                    padding: 15,
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(26, 58, 42, 0.9)',
+                padding: 12,
+                titleFont: { size: 14, weight: 'bold' as const },
+                bodyFont: { size: 13 },
+                cornerRadius: 10,
+                displayColors: true,
+                callbacks: {
+                    label: function(context: any) {
+                        return ` Score: ${context.parsed} points`;
+                    }
+                }
+            }
+        },
+        maintainAspectRatio: true
     };
 
     return (
-        <div className={styles.resultsPanel} id="results-panel">
+        <div className={styles.resultsPanel}>
             <div className={styles.resultsSticky}>
                 <div className={styles.resultsHeader}>
-                    <LineChart size={18} />
-                    <h3>Live Impact Results</h3>
-                    <div className={styles.pulseDot}></div>
+                    <Activity size={18} className={styles.pulseDot} />
+                    <h3>Live Impact Analysis</h3>
                 </div>
 
-                {/* Score Cards */}
                 <div className={styles.scoreGrid}>
                     <div className={`${styles.scoreCard} ${styles.carbonCard}`}>
-                        <div className={styles.scoreIcon}><Cloud size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Carbon Footprint</span>
-                            <div className={styles.scoreVal}>
-                                <span key={results.carbonPerTonne}>{results.carbonPerTonne.toLocaleString()}</span>
-                                <span className={styles.scoreUnit}>kg CO₂e/t</span>
-                            </div>
-                            {getChange(results.carbonPerTonne, prevResults?.carbonPerTonne, true)}
+                        <div className={styles.scoreIcon}><TrendingDown size={20} /></div>
+                        <span className={styles.scoreLabel}>Total Carbon</span>
+                        <div className={styles.scoreVal}>
+                            {results.totalCarbon.toLocaleString()}
+                            <span className={styles.scoreUnit}>kg CO₂e</span>
                         </div>
-                        <div className={styles.scoreGauge} style={{ '--gauge-w': `${gaugeW}%` } as React.CSSProperties}></div>
-                    </div>
-
-                    <div className={styles.scoreCard}>
-                        <div className={styles.scoreIcon}><Weight size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Scenario Total CO₂</span>
-                            <div className={styles.scoreVal}>
-                                <span key={results.totalCarbon}>{results.totalCarbon.toLocaleString()}</span>
-                                <span className={styles.scoreUnit}>kg</span>
-                            </div>
-                            {getChange(results.totalCarbon, prevResults?.totalCarbon, true)}
+                        <div className={`${styles.scoreChange} ${carbonSavedPct > 0 ? styles.pos : ''}`}>
+                            {carbonSavedPct > 0 ? `↓ ${carbonSavedPct}% vs baseline` : 'Baseline Level'}
                         </div>
+                        <div className={styles.scoreGauge} style={{ '--gauge-w': `${100 - carbonSavedPct}%` } as React.CSSProperties}></div>
                     </div>
 
                     <div className={`${styles.scoreCard} ${styles.circCard}`}>
-                        <div className={styles.scoreIcon}><Recycle size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Circularity Score</span>
-                            <div className={styles.scoreVal}>
-                                <span key={results.circularity}>{results.circularity}</span><span className={styles.scoreUnit}>%</span>
-                            </div>
-                            {getChange(results.circularity, prevResults?.circularity, false)}
+                        <div className={styles.scoreIcon}><Sparkles size={20} /></div>
+                        <span className={styles.scoreLabel}>Circularity</span>
+                        <div className={styles.scoreVal}>
+                            {results.circularity}
+                            <span className={styles.scoreUnit}>/ 100</span>
                         </div>
-                        <svg className={styles.circularityRing} viewBox="0 0 80 80">
-                            <circle className={styles.ringBg} cx="40" cy="40" r="30" />
-                            <circle className={styles.ringFill} cx="40" cy="40" r="30" strokeDasharray={`${dashArr} ${circ}`} />
+                        <svg className={styles.circularityRing} viewBox="0 0 36 36">
+                            <path className={styles.ringBg} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path className={styles.ringFill}
+                                strokeDasharray={`${results.circularity}, 100`}
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
                         </svg>
                     </div>
 
                     <div className={`${styles.scoreCard} ${styles.costCard}`}>
-                        <div className={styles.scoreIcon}><IndianRupee size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Est. Cost /t</span>
-                            <div className={styles.scoreVal}>
-                                {CURRENCY_SYMBOL}<span key={results.costPerTonne}>{results.costPerTonne.toLocaleString(LOCALE)}</span>
-                            </div>
-                            {getChange(results.costPerTonne, prevResults?.costPerTonne, true)}
-                        </div>
-                    </div>
-
-                    <div className={`${styles.scoreCard} ${styles.costCard}`}>
-                        <div className={styles.scoreIcon}><Vault size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Scenario Total Cost</span>
-                            <div className={styles.scoreVal}>
-                                {CURRENCY_SYMBOL}<span key={results.totalCost}>{results.totalCost.toLocaleString(LOCALE)}</span>
-                            </div>
-                            {getChange(results.totalCost, prevResults?.totalCost, true)}
+                        <div className={styles.scoreIcon}><DollarSign size={20} /></div>
+                        <span className={styles.scoreLabel}>Est. Cost</span>
+                        <div className={styles.scoreVal}>
+                            {CURRENCY_SYMBOL}{results.totalCost.toLocaleString()}
                         </div>
                     </div>
 
                     <div className={`${styles.scoreCard} ${styles.paybackCard}`}>
-                        <div className={styles.scoreIcon}><CalendarCheck size={20} /></div>
-                        <div className={styles.scoreInfo}>
-                            <span className={styles.scoreLabel}>Payback Period</span>
-                            <div className={styles.scoreVal}>
-                                <span key={results.payback}>{results.payback}</span><span className={styles.scoreUnit}>months</span>
-                            </div>
-                            {getChange(results.payback, prevResults?.payback, true)}
+                        <div className={styles.scoreIcon}><Clock size={20} /></div>
+                        <span className={styles.scoreLabel}>Payback</span>
+                        <div className={styles.scoreVal}>
+                            {results.payback}
+                            <span className={styles.scoreUnit}>Months</span>
                         </div>
                     </div>
                 </div>
 
-                {/* Comparison Bar Chart */}
-                <div className={styles.chartCard}>
-                    <div className={styles.chartTitle}>
-                        <ChartBar size={16} /> Carbon: Scenario vs. Baseline
+                <div className={styles.inputCard} style={{ padding: '20px' }}>
+                    <div className="flex items-center gap-3 mb-4">
+                        <BarChart3 size={18} className="text-green-600" />
+                        <h4 className="font-bold text-green-900">Scenario Comparison</h4>
                     </div>
-                    <div className={styles.chartWrap}>
-                        <canvas ref={compChartRef}></canvas>
-                    </div>
-                </div>
-
-                {/* Circularity Breakdown */}
-                <div className={styles.chartCard}>
-                    <div className={styles.chartTitle}>
-                        <ChartPie size={16} /> Circularity Breakdown
-                    </div>
-                    <div className={styles.chartWrap} style={{ height: '180px' }}>
-                        <canvas ref={circChartRef}></canvas>
+                    <div className="h-[200px]">
+                        <Bar data={barData} options={barOptions} />
                     </div>
                 </div>
 
-                {/* Recommendation */}
-                <div className={styles.recommendationCard}>
-                    <div className={styles.recIcon}><Lightbulb size={24} /></div>
-                    <div className={styles.recContent}>
-                        <strong>AI Insight</strong>
-                        <p>{getRecommendations()}</p>
+                {pieData && (
+                    <div className={styles.inputCard} style={{ padding: '20px' }}>
+                        <div className="flex items-center gap-3 mb-4">
+                            <Leaf size={18} className="text-green-600" />
+                            <h4 className="font-bold text-green-900">Circularity Score Breakdown</h4>
+                        </div>
+                        <div className="h-[250px]">
+                            <Pie data={pieData} options={pieOptions} />
+                        </div>
+                        <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+                            <div style={{ padding: '12px', background: 'rgba(82, 183, 136, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(82, 183, 136, 0.2)' }}>
+                                <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Recycled Content</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#52b788' }}>{circularityBreakdown.recycledScore}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
+                            </div>
+                            <div style={{ padding: '12px', background: 'rgba(221, 161, 94, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(221, 161, 94, 0.2)' }}>
+                                <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Transport Method</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#dda15e' }}>{circularityBreakdown.transportScore}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
+                            </div>
+                            <div style={{ padding: '12px', background: 'rgba(181, 161, 197, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(181, 161, 197, 0.2)' }}>
+                                <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Energy Source</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#b5a1c5' }}>{circularityBreakdown.energyScore}</div>
+                                <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <div className={styles.inputCard} style={{ borderLeft: '4px solid var(--green-bright)' }}>
+                    <div className="flex items-start gap-4">
+                        <div className="mt-1">{aiRecommendation.icon}</div>
+                        <div>
+                            <h4 className="font-bold text-slate-900 text-sm mb-1">{aiRecommendation.title}</h4>
+                            <p className="text-slate-600 text-xs leading-relaxed">{aiRecommendation.text}</p>
+                        </div>
                     </div>
                 </div>
 
-                {/* Export */}
-                <button className={styles.exportBtn} onClick={handleExport}>
-                    <FileDown size={18} /> Export Report
-                </button>
+                {onDownload && (
+                    <button onClick={onDownload} className={styles.reportButton}>
+                        <Download size={18} />
+                        Download Report
+                    </button>
+                )}
             </div>
         </div>
     );

@@ -21,6 +21,7 @@ export interface CalculationResults {
     totalCost: number;
     payback: number;
     baseline: number;
+    recyclePctDrop: number;
 }
 
 export function calcResults(state: SimulatorState): CalculationResults {
@@ -68,6 +69,7 @@ export function calcResults(state: SimulatorState): CalculationResults {
         costPerTonne,
         totalCost: Math.round(costPerTonne * batch),
         payback,
-        baseline
+        baseline,
+        recyclePctDrop: Math.round((1 - (ud.virgin * (1 - rc) + ud.recycled * rc) / ud.virgin) * 100)
     };
 }

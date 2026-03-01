@@ -18,12 +18,16 @@ import {
     TrainFront,
     Ship,
     Plane,
-    TrendingDown
+    TrendingDown,
+    LayoutGrid,
+    Bolt,
+    MapPinned
 } from 'lucide-react';
 import styles from './Simulator.module.css';
 
 interface InputsPanelProps {
     state: any;
+    results: any;
     updateState: (key: string, value: any) => void;
     updateBatch: (value: string) => void;
     updateUnit: (unit: 'tonnes' | 'kg') => void;
@@ -33,6 +37,7 @@ interface InputsPanelProps {
 
 export default function InputsPanel({
     state,
+    results,
     updateState,
     updateBatch,
     updateUnit,
@@ -96,7 +101,7 @@ export default function InputsPanel({
                         ))}
                     </div>
                 </div>
-                <div className={styles.fieldGroup}>
+                <div className={styles.fieldGroup} style={{ marginTop: '20px' }}>
                     <label>Batch Size</label>
                     <div className={styles.inputRow}>
                         <input
@@ -138,7 +143,7 @@ export default function InputsPanel({
                 <div className={styles.sliderField}>
                     <div className={styles.sliderLabels}>
                         <span>Virgin</span>
-                        <span className={styles.sliderValDisplay} id="recycledVal">{state.recycled}%</span>
+                        <span className={styles.sliderValDisplay}>{state.recycled}%</span>
                         <span>Full Recycled</span>
                     </div>
                     <input
@@ -155,9 +160,9 @@ export default function InputsPanel({
                     </div>
                 </div>
                 <div className={styles.recycledImpact}>
-                    <div className={styles.impactPill} id="recyclePill">
+                    <div className={styles.impactPill}>
                         <TrendingDown size={14} />
-                        <span id="recycleImpactText">–{state.recyclePctDrop}% vs virgin baseline</span>
+                        <span>–{results?.recyclePctDrop || 0}% vs virgin baseline</span>
                     </div>
                 </div>
             </div>
@@ -290,7 +295,7 @@ export default function InputsPanel({
                 <div className={styles.sliderField} style={{ marginTop: '16px' }}>
                     <div className={styles.sliderLabels}>
                         <span>Distance</span>
-                        <span className={styles.sliderValDisplay} id="distanceVal">{state.distance.toLocaleString()} km</span>
+                        <span className={styles.sliderValDisplay}>{state.distance.toLocaleString()} km</span>
                     </div>
                     <input
                         type="range"
@@ -320,7 +325,7 @@ export default function InputsPanel({
                 <div className={styles.sliderField}>
                     <div className={styles.sliderLabels}>
                         <span>Low</span>
-                        <span className={styles.sliderValDisplay} id="carbonPriceVal">{CURRENCY_SYMBOL}{state.carbonPrice} / tonne CO₂</span>
+                        <span className={styles.sliderValDisplay}>{CURRENCY_SYMBOL}{state.carbonPrice} / tonne CO₂</span>
                         <span>High</span>
                     </div>
                     <input
