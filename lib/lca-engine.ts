@@ -61,3 +61,32 @@ export function runAssessment(batch: MetalBatch): AssessmentResult {
         grade: calculateGrade(carbon, circ, batch.metalType),
     };
 }
+export function generateComplianceReport(result: AssessmentResult) {
+    const b = (benchmarks as any)[result.input.metalType];
+
+    const cbam = result.carbonScore < b.carbonBenchmark * 0.5
+        ? 'compliant'
+        : result.carbonScore < b.carbonBenchmark
+            ? 'at_risk'
+            : 'non_compliant';
+
+    const esg = result.circularityScore >= 60
+        ? 'compliant'
+        : result.circularityScore >= 40
+            ? 'at_risk'
+            : 'non_compliant';
+
+    const dpp = result.input.recycledContentPercent >= 30
+        ? 'compliant'
+        : result.input.recycledContentPercent >= 15
+            ? 'at_risk'
+            : 'non_compliant';
+
+    const epr = result.input.endOfLifeRecyclabilityPercent >= 85
+        ? 'compliant'
+        : result.input.endOfLifeRecyclabilityPercent >= 70
+            ? 'at_risk'
+            : 'non_compliant';
+
+    return { cbam, esg, dpp, epr };
+}

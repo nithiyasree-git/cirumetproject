@@ -27,9 +27,9 @@ export interface AssessmentResult {
 }
 
 export interface ComplianceResult {
-  cbam:         { status: ComplianceStatus; threshold: string; detail: string };
-  esgBee:       { status: ComplianceStatus; threshold: string; detail: string };
-  euDpp:        { status: ComplianceStatus; threshold: string; detail: string };
-  eprEcodesign: { status: ComplianceStatus; threshold: string; detail: string };
+  cbam: { status: ComplianceStatus; threshold: string; detail: string };
+  esg: { status: ComplianceStatus; threshold: string; detail: string };
+  dpp: { status: ComplianceStatus; threshold: string; detail: string };
+  epr: { status: ComplianceStatus; threshold: string; detail: string };
   overallStatus: ComplianceStatus;
 }
