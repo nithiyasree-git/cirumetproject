@@ -129,7 +129,7 @@ export default function CompliancePage() {
                     <RegulationCard
                         title="India BEE ESG Reporting"
                         flag="🇮🇳"
-                        data={compliance.esgBee}
+                        data={compliance.esg}
                         effectiveDate="Mandatory for listed companies from FY2024"
                         requirement="Minimum circularity score of 60% required for basic compliance."
                     />
@@ -137,7 +137,7 @@ export default function CompliancePage() {
                     <RegulationCard
                         title="EU Digital Product Passport (DPP)"
                         flag="🇪🇺"
-                        data={compliance.euDpp}
+                        data={compliance.dpp}
                         effectiveDate="EU mandate effective 2026"
                         requirement="Product must demonstrate ≥ 80% end-of-life recyclability."
                     />
@@ -145,7 +145,7 @@ export default function CompliancePage() {
                     <RegulationCard
                         title="EU Ecodesign for Sustainable Products (ESPR)"
                         flag="🇪🇺"
-                        data={compliance.eprEcodesign}
+                        data={compliance.epr}
                         effectiveDate="Phased implementation from 2025"
                         requirement="Producers must show a waste diversion rate of ≥ 75%."
                     />
