@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Leaf, ArrowRight, BarChart3, DatabaseZap, Globe2, ScanFace, TrendingDown, Target, Zap, ShieldCheck, Clock, RefreshCw } from 'lucide-react';
 import MetricCard from '@/components/ui/MetricCard';
+// 1. IMPORT YOUR CHATBOT HERE
+import ChatWindow from '@/components/chatbot/ChatWindow';
 
 const fadeIn = {
   initial: { opacity: 0, y: 16 },
@@ -60,7 +62,6 @@ export default function Home() {
             <MetricCard value="80%" label="Reduction Possible" rotation={2.5} className="!bg-green-forest !text-text-inverse border-none" />
           </div>
 
-          {/* Decorative background blob */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-copper-pale/30 rounded-full blur-3xl -z-10" />
         </motion.div>
       </section>
@@ -173,6 +174,9 @@ export default function Home() {
           Start Assessment Now
         </Link>
       </section>
+
+      {/* 2. PLACE YOUR CHATBOT HERE AT THE VERY END */}
+      <ChatWindow />
 
     </div>
   );

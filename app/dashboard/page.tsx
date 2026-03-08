@@ -93,7 +93,7 @@ export default function DashboardPage() {
                         <ArrowRight size={18} className="text-text-muted group-hover:text-text-inverse group-hover:translate-x-1 transition-all" />
                     </Link>
 
-                    <Link href="/what-if" className="bg-bg-surface border border-border p-5 rounded-xl flex items-center justify-between hover:border-green-forest hover:bg-green-pale transition-colors group">
+                    <Link href="/simulator" className="bg-bg-surface border border-border p-5 rounded-xl flex items-center justify-between hover:border-green-forest hover:bg-green-pale transition-colors group">
                         <div className="flex items-center gap-3">
                             <Sparkles className="text-green-forest group-hover:scale-110 transition-transform" />
                             <span className="font-medium text-text-primary text-sm">What-If Simulator</span>
